@@ -76,7 +76,30 @@ This is an **AI-assisted research manuscript**. Generative AI, principally OpenA
 
 **cyclemath formulated and directed the investigation, selected and challenged intermediate claims, requested repeated audits and corrections, and prepared the manuscript for public release.** The designation **“Edited and released by cyclemath”** is intended to record that role without representing the mathematical content as solely or primarily the unaided work of cyclemath.
 
-The mathematical arguments and novelty assessment have **not received independent verification by a subject-matter expert**, and the manuscript has **not undergone peer review**. The results should therefore be read as a public preliminary research record pending independent scrutiny.
+The mathematical arguments and novelty assessment have **not received independent verification by a subject-matter expert**, and the manuscript has **not undergone peer review**. The results should therefore be read as a public preliminary research record pending independent scrutiny. The accompanying Lean formalization provides machine-checked proofs of the formalized statements; it does not constitute independent expert review, establish novelty, or by itself certify the correspondence between the informal manuscript and the formal specifications.
+
+## Lean 4 formalization
+
+The accompanying formalization, version 0.1, covers the numbered results of the September 2026 manuscript and supplementary proof targets. It does not prove Kunisky’s conjectures.
+
+`ConvexGaussianLean.Theorem11Binding.theorem_1_1` in the integrated proof checks Theorem 1.1 against the protected type `ConvexGaussianLean.Spec.Theorem_1_1`. `ConvexGaussianLean.CompletionBinding.completionContract` has the protected type `ConvexGaussianLean.Spec.CompletionContract`, which collects every numbered result of the paper and the supplementary identities used by the proof. The correspondence table covers all numbered results and the supplementary targets. [Integrated proof](ConvexGaussian.lean) · [Correspondence table](verification/PROOF_MAPPING.md)
+
+### Reproduce the verification
+
+Use Bash on Linux, macOS, or WSL. Install Git and Elan, ensure that `lake` is on your path, and run these commands from the repository root. Elan selects Lean **4.37.0-rc1** from `lean-toolchain` (Lean commit `0b77e12952ad39077d80d8bd6b66d601f225c321`). The Lake configuration and lockfile pin Mathlib **v4.37.0-rc1** to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. [Elan](https://github.com/leanprover/elan) · [Toolchain file](lean-toolchain) · [Lockfile](lake-manifest.json)
+
+```sh
+sha256sum -c SHA256SUMS.txt # GNU coreutils; on macOS use shasum -a 256 -c SHA256SUMS.txt
+lean --version
+lake exe cache get
+git -C .lake/packages/mathlib rev-parse HEAD
+lake build
+bash scripts/audit_axioms.sh
+```
+
+`lake exe cache get` downloads compiled Mathlib artifacts to save build time. The default build checks the ConvexGaussianLean library and the full integrated proof. Use `import ConvexGaussian` to load the theorems in Lean. The integrated proof is a single file of about 67,000 lines, so allow about 12 GB of free memory for the build and for the audit. The audit re-elaborates the integrated source in a temporary file, checks its declarations transitively, and verifies that its theorem inhabits the protected proposition. The GitHub Actions workflow is configured to run the build and audit on pushes and pull requests. [Workflow](.github/workflows/lean_action_ci.yml)
+
+According to the accompanying verification report, the original formalization package passed its build and audits. The major theorems and all integrated declarations depend only on the permitted standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The audit found no dependency on `sorryAx` or on any project-specific unproved axiom. The integrated proof was produced from the modular development by concatenating its modules and qualifying names; a declaration-by-declaration comparison found the same statements and definitions in both. [Verification report](verification/VERIFICATION_REPORT.md) · [Axiom audit](verification/AXIOM_AUDIT.md)
 
 ## Related formulations and search terms
 
@@ -101,7 +124,14 @@ These phrases are included to make the mathematical content discoverable under d
 - `README.md` — overview, status, and discovery-oriented index.
 - `LICENSE` — license information.
 
-Additional computational diagnostics or historical versions may be added separately in later releases.
+- `ConvexGaussian.lean` — integrated Lean proof.
+- `ConvexGaussianLean.lean` and `ConvexGaussianLean/` — formal definitions and protected statements.
+- `verification/` — correspondence table, verification report and axiom audit.
+- `scripts/` — audit scripts.
+- `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` — pinned build environment.
+- `.github/workflows/lean_action_ci.yml` — continuous verification configuration.
+- `SHA256SUMS.txt` — file integrity manifest.
+- `LICENSE-MIT` — Lean software license.
 
 ## Versioning
 
@@ -115,22 +145,21 @@ Later substantive corrections can be released as Version 0.2, 0.3, and so on. Ea
 
 ## Archived version and DOI
 
-A Zenodo DOI will be added here after the first archived release is published.
+The original manuscript (version 0.1) is archived on Zenodo.
 
 > **Zenodo DOI:** https://doi.org/10.5281/zenodo.22783390
 
-The GitHub repository is intended to remain the updateable research record; Zenodo will provide fixed, citable snapshots.
+The GitHub repository is the updateable research record; Zenodo provides fixed, citable snapshots. The DOI above identifies the original manuscript archive, not the newly added Lean files.
 
 ## Citation
 
-Until the Zenodo DOI is assigned, the manuscript may be cited as:
+The manuscript may be cited as:
 
-> *Convex Hulls of Great Subspheres and Gaussian Minima* (2026). Edited and released by cyclemath. Version 0.1, preliminary AI-assisted research manuscript.
+> *Convex Hulls of Great Subspheres and Gaussian Minima* (2026). Edited and released by cyclemath. Version 0.1, preliminary AI-assisted research manuscript. https://doi.org/10.5281/zenodo.22783390.
 
-After Zenodo publication, this section will be updated with the DOI.
 
 ## License
 
 Unless otherwise stated, the manuscript source, text, and figures in this repository are licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
 
-Reuse is permitted subject to the attribution requirements of that license. Any software or computational code added later may be distributed under a separate software license.
+Reuse is permitted subject to the attribution requirements of that license. The Lean code and accompanying software are distributed under the [MIT License](LICENSE-MIT). See [LICENSE](LICENSE) for the manuscript license.
